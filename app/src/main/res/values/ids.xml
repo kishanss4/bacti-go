@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="btn_register" type="id" />
+    <item name="loginNow" type="id" />
+    <item name="textSignIn" type="id" />
+    <item name="editTextRetypePassword" type="id" />
+    <item name="editTextFullName" type="id" />
+    <item name="btnPatient" type="id" />
+    <item name="btnAdmin" type="id" />
+    <item name="btnNurse" type="id" />
+    <item name="btnDoctor" type="id" />
+    <item name="textTitle" type="id" />
+    <item name="btnLogin" type="id" />
+    <item name="btnCreateID" type="id" />
+    <item name="editTextID" type="id" />
+    <item name="editTextName" type="id" />
+    <item name="textWelcome" type="id" />
+</resources>
