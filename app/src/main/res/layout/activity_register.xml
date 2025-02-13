@@ -6,6 +6,8 @@
     android:layout_height="match_parent"
     android:background="@drawable/register_back">
 
+
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -22,6 +24,7 @@
             android:textSize="32sp"
             android:textStyle="bold" />
 
+        <!-- Full Name -->
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -46,10 +49,10 @@
                 android:inputType="textPersonName"
                 android:paddingVertical="16dp"
                 android:textColor="@android:color/white"
-                android:textColorHint="@android:color/white"
-                tools:ignore="TextContrastCheck,VisualLintTextFieldSize" />
+                android:textColorHint="@android:color/white" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Email -->
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -74,10 +77,10 @@
                 android:inputType="textEmailAddress"
                 android:paddingVertical="16dp"
                 android:textColor="@android:color/white"
-                android:textColorHint="@android:color/white"
-                tools:ignore="TextContrastCheck,VisualLintTextFieldSize" />
+                android:textColorHint="@android:color/white" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Password -->
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -104,14 +107,14 @@
                 android:inputType="textPassword"
                 android:paddingVertical="16dp"
                 android:textColor="@android:color/white"
-                android:textColorHint="@android:color/white"
-                tools:ignore="TextContrastCheck,VisualLintTextFieldSize" />
+                android:textColorHint="@android:color/white" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Retype Password -->
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="16dp"
             app:boxBackgroundMode="outline"
             app:boxStrokeColor="@android:color/white"
             app:boxStrokeWidthFocused="2dp"
@@ -134,10 +137,68 @@
                 android:inputType="textPassword"
                 android:paddingVertical="16dp"
                 android:textColor="@android:color/white"
-                android:textColorHint="@android:color/white"
-                tools:ignore="TextContrastCheck,VisualLintTextFieldSize" />
+                android:textColorHint="@android:color/white" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Role Selection -->
+        <RadioGroup
+            android:id="@+id/radioGroupRole"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/radioDoctor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Doctor"
+                android:textColor="@android:color/white" />
+
+            <RadioButton
+                android:id="@+id/radioNurse"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nurse"
+                android:textColor="@android:color/white" />
+
+            <RadioButton
+                android:id="@+id/radioPatient"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Patient"
+                android:textColor="@android:color/white" />
+        </RadioGroup>
+
+        <!-- Role-Specific ID -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            app:boxBackgroundMode="outline"
+            app:boxStrokeColor="@android:color/white"
+            app:boxStrokeWidthFocused="20dp"
+            app:boxStrokeWidth="3dp"
+            app:boxCornerRadiusTopStart="32dp"
+            app:boxCornerRadiusTopEnd="32dp"
+            app:boxCornerRadiusBottomStart="32dp"
+            app:boxCornerRadiusBottomEnd="32dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/editTextRoleId"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@android:color/transparent"
+                android:drawableStart="@drawable/baseline_account_circle_24"
+                android:drawablePadding="12dp"
+                android:hint="@string/create_user_id"
+                android:inputType="text"
+                android:paddingVertical="16dp"
+                android:textColor="@android:color/black"
+                android:textColorHint="@android:color/white" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Register Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_register"
             android:layout_width="match_parent"
@@ -147,32 +208,25 @@
             android:text="@string/sign_up"
             android:textColor="@color/white"
             android:textAllCaps="false"
-            app:cornerRadius="24dp"
-            tools:ignore="VisualLintButtonSize" />
+            app:cornerRadius="24dp" />
 
+        <!-- Click to Login -->
         <TextView
-            android:id="@+id/textSignIn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginTop="16dp"
-            android:text="@string/have_an_account_sign_in"
-            android:textColor="@android:color/white" />
-
-        <TextView
-            android:textStyle="bold"
-            android:textSize="20sp"
-            android:layout_marginTop="20dp"
             android:id="@+id/loginNow"
-            android:text="@string/click_to_login"
-            android:gravity="center"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/click_to_login"
+            android:textColor="@android:color/black"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:gravity="center" />
 
+        <!-- Progress Bar -->
         <ProgressBar
             android:id="@+id/progressBar"
             android:visibility="gone"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content" />
     </LinearLayout>
 </RelativeLayout>

@@ -12,13 +12,16 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.Objects;
 
 public class Login extends AppCompatActivity {
-    private TextInputEditText editTextEmail, editTextPassword;
+    private TextInputEditText editTextUserId, editTextPassword;
     private Button btnLogin;
     private FirebaseAuth mAuth;
+    private FirebaseFirestore db;
     private ProgressBar progressBar;
     private TextView textCreateAccount, textForgotPassword;
 
@@ -27,8 +30,9 @@ public class Login extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Initialize Firebase Authentication
+        // Initialize Firebase Authentication and Firestore
         mAuth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
 
         // Initialize Views
         initializeViews();
@@ -38,7 +42,7 @@ public class Login extends AppCompatActivity {
     }
 
     private void initializeViews() {
-        editTextEmail = findViewById(R.id.editTextEmail);
+        editTextUserId = findViewById(R.id.editTextUserId);
         editTextPassword = findViewById(R.id.editTextPassword);
         btnLogin = findViewById(R.id.buttonLogin);
         progressBar = findViewById(R.id.progressBar);
@@ -62,11 +66,11 @@ public class Login extends AppCompatActivity {
     private void loginUser() {
         progressBar.setVisibility(View.VISIBLE);
 
-        String email = Objects.requireNonNull(editTextEmail.getText()).toString().trim();
+        String userId = Objects.requireNonNull(editTextUserId.getText()).toString().trim();
         String password = Objects.requireNonNull(editTextPassword.getText()).toString().trim();
 
-        if (TextUtils.isEmpty(email)) {
-            Toast.makeText(this, "Enter email", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(userId)) {
+            Toast.makeText(this, "Enter User ID", Toast.LENGTH_SHORT).show();
             progressBar.setVisibility(View.GONE);
             return;
         }
@@ -78,32 +82,52 @@ public class Login extends AppCompatActivity {
         }
 
         // Firebase Authentication
-        mAuth.signInWithEmailAndPassword(email, password)
+        db.collection("users")
+                .whereEqualTo("roleId", userId)
+                .get()
                 .addOnCompleteListener(task -> {
-                    progressBar.setVisibility(View.GONE);
-                    if (task.isSuccessful()) {
-                        // Navigate to Login Type Selection
-                        Intent intent = new Intent(Login.this, LoginTypeSelectionActivity.class);
-                        startActivity(intent);
-                        finish();
+                    if (task.isSuccessful() && !task.getResult().isEmpty()) {
+                        DocumentSnapshot document = task.getResult().getDocuments().get(0);
+                        String email = document.getString("email");
+                        String role = document.getString("role");
+
+                        // Authenticate with email and password
+                        mAuth.signInWithEmailAndPassword(email, password)
+                                .addOnCompleteListener(authTask -> {
+                                    progressBar.setVisibility(View.GONE);
+                                    if (authTask.isSuccessful()) {
+                                        // Redirect to respective dashboard based on role
+                                        redirectToDashboard(role);
+                                    } else {
+                                        Toast.makeText(Login.this,
+                                                "Authentication failed: " + Objects.requireNonNull(authTask.getException()).getMessage(),
+                                                Toast.LENGTH_SHORT).show();
+                                    }
+                                });
                     } else {
-                        Toast.makeText(Login.this,
-                                "Authentication failed: " + Objects.requireNonNull(task.getException()).getMessage(),
-                                Toast.LENGTH_SHORT).show();
+                        progressBar.setVisibility(View.GONE);
+                        Toast.makeText(Login.this, "Invalid User ID", Toast.LENGTH_SHORT).show();
                     }
                 });
     }
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        // Check if user is already logged in
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser != null) {
-            // Navigate to Login Type Selection
-            Intent intent = new Intent(Login.this, LoginTypeSelectionActivity.class);
-            startActivity(intent);
-            finish();
+    private void redirectToDashboard(String role) {
+        Intent intent;
+        switch (role) {
+            case "Doctor":
+                intent = new Intent(Login.this, DoctorDashboardActivity.class);
+                break;
+            case "Nurse":
+                intent = new Intent(Login.this, NurseDashboardActivity.class);
+                break;
+            case "Patient":
+                intent = new Intent(Login.this, PatientDashboardActivity.class);
+                break;
+            default:
+                Toast.makeText(this, "Invalid role", Toast.LENGTH_SHORT).show();
+                return;
         }
+        startActivity(intent);
+        finish();
     }
 }

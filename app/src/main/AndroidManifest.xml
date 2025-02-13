@@ -24,8 +24,9 @@
         <activity android:name=".RegisterActivity" />
         <activity android:name=".MainActivity" />
         <activity android:name=".ForgotPasswordActivity" />
-        <activity android:name=".LoginTypeSelectionActivity" />
-        <activity android:name=".RoleAuthActivity" />
         <activity android:name=".RoleDashboardActivity" />
+        <activity android:name=".PatientDashboardActivity" />
+        <activity android:name=".NurseDashboardActivity" />
+        <activity android:name=".DoctorDashboardActivity" />
     </application>
 </manifest>

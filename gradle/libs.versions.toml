@@ -21,7 +21,9 @@ navigation-fragment-ktx = "2.7.7"
 navigation-ui-ktx = "2.7.7"
 firebase-bom = "32.7.2"       # Updated to latest stable
 activity = "1.8.2"
-firebase-firestore = "25.1.1"            # Changed from 1.10.0 to latest stable
+firebase-firestore = "25.1.1"
+firebase-database = "21.0.0"
+firebase-storage = "21.0.1"            # Changed from 1.10.0 to latest stable
 
 [libraries]
 androidx-appcompat-v170 = { module = "androidx.appcompat:appcompat", version.ref = "appcompat-version" }
@@ -47,6 +49,8 @@ navigation-ui-ktx = { module = "androidx.navigation:navigation-ui-ktx", version.
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
 activity = { module = "androidx.activity:activity", version.ref = "activity" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore", version.ref = "firebase-firestore" }
+firebase-database = { group = "com.google.firebase", name = "firebase-database", version.ref = "firebase-database" }
+firebase-storage = { group = "com.google.firebase", name = "firebase-storage", version.ref = "firebase-storage" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

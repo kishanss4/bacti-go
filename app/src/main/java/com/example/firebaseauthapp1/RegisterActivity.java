@@ -6,6 +6,8 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,10 +18,10 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class RegisterActivity extends AppCompatActivity {
-    private TextInputEditText editTextFullName, editTextEmail, editTextPassword, editTextConfirmPassword;
+    private TextInputEditText editTextFullName, editTextEmail, editTextPassword, editTextConfirmPassword, editTextRoleId;
+    private RadioGroup radioGroupRole;
     private Button btnRegister;
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
@@ -47,6 +49,8 @@ public class RegisterActivity extends AppCompatActivity {
         editTextEmail = findViewById(R.id.editTextEmail);
         editTextPassword = findViewById(R.id.editTextPassword);
         editTextConfirmPassword = findViewById(R.id.editTextRetypePassword);
+        editTextRoleId = findViewById(R.id.editTextRoleId);
+        radioGroupRole = findViewById(R.id.radioGroupRole);
         btnRegister = findViewById(R.id.btn_register);
         progressBar = findViewById(R.id.progressBar);
         textLoginNow = findViewById(R.id.loginNow);
@@ -66,10 +70,11 @@ public class RegisterActivity extends AppCompatActivity {
     private void registerUser() {
         progressBar.setVisibility(View.VISIBLE);
 
-        String fullName = Objects.requireNonNull(editTextFullName.getText()).toString().trim();
-        String email = Objects.requireNonNull(editTextEmail.getText()).toString().trim();
-        String password = Objects.requireNonNull(editTextPassword.getText()).toString().trim();
-        String confirmPassword = Objects.requireNonNull(editTextConfirmPassword.getText()).toString().trim();
+        String fullName = editTextFullName.getText().toString().trim();
+        String email = editTextEmail.getText().toString().trim();
+        String password = editTextPassword.getText().toString().trim();
+        String confirmPassword = editTextConfirmPassword.getText().toString().trim();
+        String roleId = editTextRoleId.getText().toString().trim();
 
         // Validate Input
         if (TextUtils.isEmpty(fullName)) {
@@ -96,6 +101,23 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
+        if (TextUtils.isEmpty(roleId)) {
+            Toast.makeText(this, "Enter role-specific ID", Toast.LENGTH_SHORT).show();
+            progressBar.setVisibility(View.GONE);
+            return;
+        }
+
+        // Get selected role
+        int selectedRoleId = radioGroupRole.getCheckedRadioButtonId();
+        if (selectedRoleId == -1) {
+            Toast.makeText(this, "Select a role", Toast.LENGTH_SHORT).show();
+            progressBar.setVisibility(View.GONE);
+            return;
+        }
+
+        RadioButton selectedRoleButton = findViewById(selectedRoleId);
+        String role = selectedRoleButton.getText().toString();
+
         // Firebase User Registration
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {
@@ -104,20 +126,22 @@ public class RegisterActivity extends AppCompatActivity {
                         // Save user details to Firestore
                         FirebaseUser currentUser = mAuth.getCurrentUser();
                         if (currentUser != null) {
-                            saveUserDetails(currentUser.getUid(), fullName, email);
+                            saveUserDetails(currentUser.getUid(), fullName, email, role, roleId);
                         }
                     } else {
                         Toast.makeText(RegisterActivity.this,
-                                "Registration failed: " + Objects.requireNonNull(task.getException()).getMessage(),
+                                "Registration failed: " + task.getException().getMessage(),
                                 Toast.LENGTH_SHORT).show();
                     }
                 });
     }
 
-    private void saveUserDetails(String userId, String fullName, String email) {
+    private void saveUserDetails(String userId, String fullName, String email, String role, String roleId) {
         Map<String, Object> user = new HashMap<>();
         user.put("fullName", fullName);
         user.put("email", email);
+        user.put("role", role);
+        user.put("roleId", roleId);
 
         db.collection("users").document(userId)
                 .set(user)
@@ -129,16 +153,5 @@ public class RegisterActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     Toast.makeText(RegisterActivity.this, "Failed to save user details", Toast.LENGTH_SHORT).show();
                 });
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        // Check if user is already logged in
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser != null) {
-            startActivity(new Intent(RegisterActivity.this, Login.class));
-            finish();
-        }
     }
 }

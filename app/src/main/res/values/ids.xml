@@ -15,4 +15,47 @@
     <item name="editTextID" type="id" />
     <item name="editTextName" type="id" />
     <item name="textWelcome" type="id" />
+    <item name="tvPatientId" type="id" />
+    <item name="tvInfectionCategory" type="id" />
+    <item name="tvTimestamp" type="id" />
+    <item name="editTextPatientName" type="id" />
+    <item name="editTextPatientDOB" type="id" />
+    <item name="btnSubmitDetails" type="id" />
+    <item name="page1" type="id" />
+    <item name="page2" type="id" />
+    <item name="page3" type="id" />
+    <item name="page4" type="id" />
+    <item name="etPatientName" type="id" />
+    <item name="etPatientAge" type="id" />
+    <item name="spinnerGender" type="id" />
+    <item name="btnNextPage1" type="id" />
+    <item name="rgDiabetes" type="id" />
+    <item name="rgBloodPressure" type="id" />
+    <item name="btnNextPage2" type="id" />
+    <item name="datePicker" type="id" />
+    <item name="rgWardType" type="id" />
+    <item name="etBedNumber" type="id" />
+    <item name="etTemperature" type="id" />
+    <item name="btnNextPage3" type="id" />
+    <item name="etDiagnosis" type="id" />
+    <item name="etAntibioticPrescribed" type="id" />
+    <item name="etPrescriptionFrequency" type="id" />
+    <item name="btnSubmit" type="id" />
+    <item name="rbDiabetesYes" type="id" />
+    <item name="rbBPYes" type="id" />
+    <item name="editTextPatientId" type="id" />
+    <item name="editTextPatientAge" type="id" />
+    <item name="btnSubmitPatientDetails" type="id" />
+    <item name="editTextRoleSpecificID" type="id" />
+    <item name="spinnerRole" type="id" />
+    <item name="editTextUserID" type="id" />
+    <item name="editTextRoleId" type="id" />
+    <item name="radioGroupRole" type="id" />
+    <item name="editTextUserId" type="id" />
+    <item name="txtDoctorName" type="id" />
+    <item name="txtDoctorId" type="id" />
+    <item name="txtNurseName" type="id" />
+    <item name="txtNurseId" type="id" />
+    <item name="txtPatientName" type="id" />
+    <item name="txtPatientId" type="id" />
 </resources>
