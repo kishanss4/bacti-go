@@ -6,13 +6,10 @@
     android:layout_height="match_parent"
     android:background="@drawable/back">
 
-    <!-- Back Button -->
-
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="290dp"
+        android:layout_marginTop="200dp"
         android:orientation="vertical"
         android:padding="25dp"
         android:focusable="true"
@@ -30,7 +27,9 @@
             app:boxCornerRadiusTopStart="32dp"
             app:boxCornerRadiusTopEnd="32dp"
             app:boxCornerRadiusBottomStart="32dp"
-            app:boxCornerRadiusBottomEnd="32dp">
+            app:boxCornerRadiusBottomEnd="32dp"
+            app:endIconMode="clear_text"
+            app:endIconTint="@android:color/white">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editTextUserId"
@@ -41,6 +40,7 @@
                 android:drawablePadding="12dp"
                 android:hint="User ID"
                 android:inputType="text"
+                android:maxLines="1"
                 android:paddingVertical="16dp"
                 android:textColor="@android:color/white"
                 android:textColorHint="@android:color/white" />
@@ -71,6 +71,7 @@
                 android:drawablePadding="12dp"
                 android:hint="@string/password"
                 android:inputType="textPassword"
+                android:maxLines="1"
                 android:paddingVertical="16dp"
                 android:textColor="@android:color/white"
                 android:textColorHint="@android:color/white" />
@@ -86,7 +87,8 @@
             android:text="@string/login"
             android:textColor="@color/white"
             android:textAllCaps="false"
-            app:cornerRadius="30dp" />
+            app:cornerRadius="30dp"
+            app:rippleColor="@color/white" />
 
         <!-- Forgot Password -->
         <TextView
@@ -95,8 +97,10 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginTop="16dp"
+            android:padding="8dp"
             android:text="@string/forgot_password"
-            android:textColor="@android:color/holo_blue_light" />
+            android:textColor="@android:color/holo_blue_light"
+            android:background="?attr/selectableItemBackground" />
 
         <!-- Or -->
         <TextView
@@ -114,19 +118,25 @@
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:backgroundTint="@color/black"
+            android:backgroundTint="@android:color/transparent"
             android:padding="16dp"
             android:text="@string/create_an_account"
             android:textAllCaps="false"
-            android:textColor="@android:color/white"
+            android:textColor="@android:color/black"
             app:cornerRadius="30dp"
-            app:strokeColor="@color/black" />
+            app:strokeColor="@color/black"
+            app:strokeWidth="2dp"
+            app:rippleColor="@color/black" />
 
         <!-- Progress Bar -->
         <ProgressBar
             android:id="@+id/progressBar"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="16dp"
             android:visibility="gone"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:indeterminateTint="@color/black" />
+
     </LinearLayout>
 </RelativeLayout>

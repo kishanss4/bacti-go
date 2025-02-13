@@ -2,7 +2,10 @@ package com.example.firebaseauthapp1;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
@@ -21,6 +24,7 @@ import java.util.Map;
 import java.util.Objects;
 
 public class RegisterActivity extends AppCompatActivity {
+    private static final String TAG = "RegisterActivity";
     private TextInputEditText editTextFullName, editTextEmail, editTextPassword, editTextConfirmPassword, editTextRoleId;
     private RadioGroup radioGroupRole;
     private Button btnRegister;
@@ -28,20 +32,17 @@ public class RegisterActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private ProgressBar progressBar;
     private TextView textLoginNow;
+    private boolean isRegistering = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
-        // Initialize Firebase Authentication and Firestore
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        // Initialize Views
         initializeViews();
-
-        // Setup Click Listeners
         setupClickListeners();
     }
 
@@ -55,21 +56,22 @@ public class RegisterActivity extends AppCompatActivity {
         btnRegister = findViewById(R.id.btn_register);
         progressBar = findViewById(R.id.progressBar);
         textLoginNow = findViewById(R.id.loginNow);
+
+        // Ensure ProgressBar is initially invisible
+        progressBar.setVisibility(View.GONE);
     }
 
     private void setupClickListeners() {
-        // Navigate to Login Activity
-        textLoginNow.setOnClickListener(v -> {
-            startActivity(new Intent(RegisterActivity.this, Login.class));
-            finish();
+        textLoginNow.setOnClickListener(v -> navigateToLogin());
+        btnRegister.setOnClickListener(v -> {
+            if (!isRegistering) {
+                registerUser();
+            }
         });
-
-        // Register Button Click Listener
-        btnRegister.setOnClickListener(v -> registerUser());
     }
 
     private void registerUser() {
-        progressBar.setVisibility(View.VISIBLE);
+        if (isRegistering) return;
 
         String fullName = Objects.requireNonNull(editTextFullName.getText()).toString().trim();
         String email = Objects.requireNonNull(editTextEmail.getText()).toString().trim();
@@ -77,63 +79,36 @@ public class RegisterActivity extends AppCompatActivity {
         String confirmPassword = Objects.requireNonNull(editTextConfirmPassword.getText()).toString().trim();
         String roleId = Objects.requireNonNull(editTextRoleId.getText()).toString().trim();
 
-        // Validate Input
-        if (TextUtils.isEmpty(fullName)) {
-            Toast.makeText(this, "Enter full name", Toast.LENGTH_SHORT).show();
-            progressBar.setVisibility(View.GONE);
+        if (!validateInputs(fullName, email, password, confirmPassword, roleId)) {
             return;
         }
 
-        if (TextUtils.isEmpty(email)) {
-            Toast.makeText(this, "Enter email", Toast.LENGTH_SHORT).show();
-            progressBar.setVisibility(View.GONE);
-            return;
-        }
-
-        if (TextUtils.isEmpty(password)) {
-            Toast.makeText(this, "Enter password", Toast.LENGTH_SHORT).show();
-            progressBar.setVisibility(View.GONE);
-            return;
-        }
-
-        if (!password.equals(confirmPassword)) {
-            Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show();
-            progressBar.setVisibility(View.GONE);
-            return;
-        }
-
-        if (TextUtils.isEmpty(roleId)) {
-            Toast.makeText(this, "Enter role-specific ID", Toast.LENGTH_SHORT).show();
-            progressBar.setVisibility(View.GONE);
-            return;
-        }
-
-        // Get selected role
         int selectedRoleId = radioGroupRole.getCheckedRadioButtonId();
         if (selectedRoleId == -1) {
-            Toast.makeText(this, "Select a role", Toast.LENGTH_SHORT).show();
-            progressBar.setVisibility(View.GONE);
+            showToast("Please select a role");
             return;
         }
+
+        // Start registration process
+        isRegistering = true;
+        showLoadingState();
 
         RadioButton selectedRoleButton = findViewById(selectedRoleId);
         String role = selectedRoleButton.getText().toString();
 
-        // Firebase User Registration
         mAuth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(task -> {
-                    progressBar.setVisibility(View.GONE);
-                    if (task.isSuccessful()) {
-                        // Save user details to Firestore
-                        FirebaseUser currentUser = mAuth.getCurrentUser();
-                        if (currentUser != null) {
-                            saveUserDetails(currentUser.getUid(), fullName, email, role, roleId);
-                        }
+                .addOnSuccessListener(authResult -> {
+                    FirebaseUser user = authResult.getUser();
+                    if (user != null) {
+                        saveUserDetails(user.getUid(), fullName, email, role, roleId);
                     } else {
-                        Toast.makeText(RegisterActivity.this,
-                                "Registration failed: " + Objects.requireNonNull(task.getException()).getMessage(),
-                                Toast.LENGTH_SHORT).show();
+                        hideLoadingState();
+                        showToast("Registration failed: User is null");
                     }
+                })
+                .addOnFailureListener(e -> {
+                    hideLoadingState();
+                    showToast("Registration failed: " + e.getMessage());
                 });
     }
 
@@ -147,12 +122,89 @@ public class RegisterActivity extends AppCompatActivity {
         db.collection("users").document(userId)
                 .set(user)
                 .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(RegisterActivity.this, "Account Created", Toast.LENGTH_SHORT).show();
-                    startActivity(new Intent(RegisterActivity.this, Login.class));
-                    finish();
+                    hideLoadingState();
+                    showSuccessAndNavigate();
                 })
                 .addOnFailureListener(e -> {
-                    Toast.makeText(RegisterActivity.this, "Failed to save user details", Toast.LENGTH_SHORT).show();
+                    hideLoadingState();
+                    showToast("Failed to save user details: " + e.getMessage());
                 });
+    }
+
+    private void showLoadingState() {
+        runOnUiThread(() -> {
+            progressBar.setVisibility(View.VISIBLE);
+            btnRegister.setEnabled(false);
+            btnRegister.setText("Account Created Sucessfully");
+        });
+    }
+
+    private void hideLoadingState() {
+        runOnUiThread(() -> {
+            isRegistering = false;
+            progressBar.setVisibility(View.GONE);
+            btnRegister.setEnabled(true);
+            btnRegister.setText("Sign Up");
+        });
+    }
+
+    private void showSuccessAndNavigate() {
+        runOnUiThread(() -> {
+            Toast.makeText(RegisterActivity.this, "Account Created Successfully!", Toast.LENGTH_SHORT).show();
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                Intent intent = new Intent(RegisterActivity.this, Login.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                finish();
+            }, 1000);
+        });
+    }
+
+    private void navigateToLogin() {
+        Intent intent = new Intent(RegisterActivity.this, Login.class);
+        startActivity(intent);
+        finish();
+    }
+
+    private void showToast(String message) {
+        runOnUiThread(() ->
+                Toast.makeText(RegisterActivity.this, message, Toast.LENGTH_SHORT).show()
+        );
+    }
+
+    private boolean validateInputs(String fullName, String email, String password, String confirmPassword, String roleId) {
+        if (TextUtils.isEmpty(fullName)) {
+            showToast("Please enter full name");
+            return false;
+        }
+        if (TextUtils.isEmpty(email)) {
+            showToast("Please enter email");
+            return false;
+        }
+        if (TextUtils.isEmpty(password)) {
+            showToast("Please enter password");
+            return false;
+        }
+        if (password.length() < 6) {
+            showToast("Password must be at least 6 characters long");
+            return false;
+        }
+        if (!password.equals(confirmPassword)) {
+            showToast("Passwords do not match");
+            return false;
+        }
+        if (TextUtils.isEmpty(roleId)) {
+            showToast("Please enter role-specific ID");
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (isRegistering) {
+            hideLoadingState();
+        }
     }
 }

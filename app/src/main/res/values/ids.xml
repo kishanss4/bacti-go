@@ -58,4 +58,6 @@
     <item name="txtNurseId" type="id" />
     <item name="txtPatientName" type="id" />
     <item name="txtPatientId" type="id" />
+    <item name="radioNurse" type="id" />
+    <item name="radioPatient" type="id" />
 </resources>
