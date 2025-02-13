@@ -18,6 +18,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class RegisterActivity extends AppCompatActivity {
     private TextInputEditText editTextFullName, editTextEmail, editTextPassword, editTextConfirmPassword, editTextRoleId;
@@ -70,11 +71,11 @@ public class RegisterActivity extends AppCompatActivity {
     private void registerUser() {
         progressBar.setVisibility(View.VISIBLE);
 
-        String fullName = editTextFullName.getText().toString().trim();
-        String email = editTextEmail.getText().toString().trim();
-        String password = editTextPassword.getText().toString().trim();
-        String confirmPassword = editTextConfirmPassword.getText().toString().trim();
-        String roleId = editTextRoleId.getText().toString().trim();
+        String fullName = Objects.requireNonNull(editTextFullName.getText()).toString().trim();
+        String email = Objects.requireNonNull(editTextEmail.getText()).toString().trim();
+        String password = Objects.requireNonNull(editTextPassword.getText()).toString().trim();
+        String confirmPassword = Objects.requireNonNull(editTextConfirmPassword.getText()).toString().trim();
+        String roleId = Objects.requireNonNull(editTextRoleId.getText()).toString().trim();
 
         // Validate Input
         if (TextUtils.isEmpty(fullName)) {
@@ -130,7 +131,7 @@ public class RegisterActivity extends AppCompatActivity {
                         }
                     } else {
                         Toast.makeText(RegisterActivity.this,
-                                "Registration failed: " + task.getException().getMessage(),
+                                "Registration failed: " + Objects.requireNonNull(task.getException()).getMessage(),
                                 Toast.LENGTH_SHORT).show();
                     }
                 });
