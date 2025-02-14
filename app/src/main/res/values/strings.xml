@@ -83,5 +83,6 @@
     <string name="enter_date_of_birth">Enter Date of Birth</string>
     <string name="submit_details">Submit Details</string>
     <string name="create_user_id">Create User ID</string>
+    <string name="confirm_password">Confirm Password</string>
 
 </resources>

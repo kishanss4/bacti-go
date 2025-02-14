@@ -4,46 +4,49 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/back">
+    android:background="@drawable/profile_image">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="200dp"
+        android:layout_marginTop="220dp"
         android:orientation="vertical"
-        android:padding="25dp"
+        android:padding="24dp"
         android:focusable="true"
         android:focusableInTouchMode="true">
 
+
+
         <!-- User ID -->
+
+
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:boxBackgroundMode="outline"
+            app:boxBackgroundColor="#1C1C1E"
             app:boxStrokeColor="@android:color/white"
-            app:boxStrokeWidthFocused="2dp"
-            app:boxStrokeWidth="3dp"
-            app:boxCornerRadiusTopStart="32dp"
-            app:boxCornerRadiusTopEnd="32dp"
-            app:boxCornerRadiusBottomStart="32dp"
-            app:boxCornerRadiusBottomEnd="32dp"
+            app:boxStrokeWidth="1dp"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
             app:endIconMode="clear_text"
-            app:endIconTint="@android:color/white">
+            app:endIconTint="@android:color/white"
+            app:hintTextColor="#CCCCCC">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editTextUserId"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:backgroundTint="@android:color/transparent"
-                android:drawableStart="@drawable/baseline_account_circle_24"
+                android:drawableStart="@drawable/baseline_person_24"
                 android:drawablePadding="12dp"
                 android:hint="User ID"
                 android:inputType="text"
                 android:maxLines="1"
                 android:paddingVertical="16dp"
                 android:textColor="@android:color/white"
-                android:textColorHint="@android:color/white" />
+                android:textColorHint="#CCCCCC" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Password -->
@@ -51,30 +54,29 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:boxBackgroundMode="outline"
+            app:boxBackgroundColor="#1C1C1E"
             app:boxStrokeColor="@android:color/white"
-            app:boxStrokeWidthFocused="2dp"
-            app:boxStrokeWidth="3dp"
-            app:boxCornerRadiusTopStart="32dp"
-            app:boxCornerRadiusTopEnd="32dp"
-            app:boxCornerRadiusBottomStart="32dp"
-            app:boxCornerRadiusBottomEnd="32dp"
+            app:boxStrokeWidth="1dp"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
             app:passwordToggleEnabled="true"
-            app:passwordToggleTint="@android:color/white">
+            app:passwordToggleTint="@android:color/white"
+            app:hintTextColor="#CCCCCC">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editTextPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:backgroundTint="@android:color/transparent"
-                android:drawableStart="@drawable/baseline_block_24"
+                android:drawableStart="@drawable/baseline_lock_24"
                 android:drawablePadding="12dp"
                 android:hint="@string/password"
                 android:inputType="textPassword"
                 android:maxLines="1"
                 android:paddingVertical="16dp"
                 android:textColor="@android:color/white"
-                android:textColorHint="@android:color/white" />
+                android:textColorHint="#CCCCCC" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Login Button -->
@@ -82,13 +84,12 @@
             android:id="@+id/buttonLogin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:backgroundTint="@color/black"
+            android:backgroundTint="#008080"
             android:padding="16dp"
             android:text="@string/login"
             android:textColor="@color/white"
             android:textAllCaps="false"
-            app:cornerRadius="30dp"
-            app:rippleColor="@color/white" />
+            app:cornerRadius="12dp" />
 
         <!-- Forgot Password -->
         <TextView
@@ -99,7 +100,7 @@
             android:layout_marginTop="16dp"
             android:padding="8dp"
             android:text="@string/forgot_password"
-            android:textColor="@android:color/holo_blue_light"
+            android:textColor="#0A84FF"
             android:background="?attr/selectableItemBackground" />
 
         <!-- Or -->
@@ -110,7 +111,7 @@
             android:layout_marginTop="16dp"
             android:layout_marginBottom="16dp"
             android:text="@string/or"
-            android:textColor="@android:color/black" />
+            android:textColor="#CCCCCC" />
 
         <!-- Create Account -->
         <com.google.android.material.button.MaterialButton
@@ -118,25 +119,25 @@
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:backgroundTint="@android:color/transparent"
             android:padding="16dp"
             android:text="@string/create_an_account"
             android:textAllCaps="false"
-            android:textColor="@android:color/black"
-            app:cornerRadius="30dp"
-            app:strokeColor="@color/black"
-            app:strokeWidth="2dp"
-            app:rippleColor="@color/black" />
+            android:backgroundTint="#FFFF"
+            android:textColor="#008080"
+            app:cornerRadius="12dp"
+            app:strokeColor="#008080"
+            app:strokeWidth="1dp"
+            app:rippleColor="#1C1C1E" />
 
         <!-- Progress Bar -->
         <ProgressBar
             android:id="@+id/progressBar"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginTop="16dp"
-            android:visibility="gone"
-            android:indeterminateTint="@color/black" />
+            android:indeterminateTint="#0A84FF"
+            android:visibility="gone" />
 
     </LinearLayout>
 </RelativeLayout>
