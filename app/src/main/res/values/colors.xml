@@ -2,4 +2,11 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+        <color name="pure_black">#000000</color>
+        <color name="dark_gray">#1C1C1E</color>
+        <color name="light_gray">#CCCCCC</color>
+        <color name="ios_blue">#0A84FF</color>
+        <color name="ios_blue_dark">#0066CC</color>
+
 </resources>

@@ -1,5 +1,6 @@
 package com.example.firebaseauthapp1;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -131,6 +132,7 @@ public class RegisterActivity extends AppCompatActivity {
                 });
     }
 
+    @SuppressLint("SetTextI18n")
     private void showLoadingState() {
         runOnUiThread(() -> {
             progressBar.setVisibility(View.VISIBLE);

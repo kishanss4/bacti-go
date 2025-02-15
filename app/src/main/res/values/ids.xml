@@ -60,4 +60,7 @@
     <item name="txtPatientId" type="id" />
     <item name="radioNurse" type="id" />
     <item name="radioPatient" type="id" />
+    <item name="editTextReportName" type="id" />
+    <item name="layoutDocuments" type="id" />
+    <item name="btnAddDocument" type="id" />
 </resources>

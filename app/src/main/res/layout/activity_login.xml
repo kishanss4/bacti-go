@@ -126,7 +126,7 @@
             android:textColor="#008080"
             app:cornerRadius="12dp"
             app:strokeColor="#008080"
-            app:strokeWidth="1dp"
+            app:strokeWidth="3dp"
             app:rippleColor="#1C1C1E" />
 
         <!-- Progress Bar -->

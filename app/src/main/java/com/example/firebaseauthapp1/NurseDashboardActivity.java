@@ -1,7 +1,6 @@
 package com.example.firebaseauthapp1;
 
-import android.app.Activity;
-
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -12,16 +11,22 @@ import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class NurseDashboardActivity extends AppCompatActivity {
     // Page Layouts
     private LinearLayout page1, page2, page3, page4;
+    private TextView tvWelcomeMessage;
 
     // Page 1 Components
     private EditText etPatientName, etPatientAge;
-    private Spinner spinnerGender;
+    private Spinner spinnerGender, spinnerReporter;
+    private DatePicker datePickerReporting;
+    private EditText etSelectedReportingDate;
     private Button btnNextPage1;
 
     // Page 2 Components
@@ -30,22 +35,51 @@ public class NurseDashboardActivity extends AppCompatActivity {
 
     // Page 3 Components
     private DatePicker datePicker;
-    private RadioGroup rgWardType;
-    private EditText etBedNumber, etTemperature;
+    private EditText etSelectedDate;
+    private Spinner spinnerFeverPostAdmission;
+    private RadioGroup rgPatientHas;
+    private EditText etOthersSpecify;
+    private RadioGroup rgCultureSensitivity;
+    private Spinner spinnerSpecimen;
     private Button btnNextPage3;
 
     // Page 4 Components
-    private EditText etDiagnosis, etAntibioticPrescribed, etPrescriptionFrequency;
+    private EditText etDiagnosis;
+    private Spinner spinnerAntibioticPrescribed;
+    private RadioGroup rgAntibioticFrequency;
+    private RadioGroup rgAntimicrobialRoute;
     private Button btnSubmit;
 
+    @RequiresApi(api = Build.VERSION_CODES.O)
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_nurse_dashboard);
 
+        // Display welcome message FIRST
+        displayWelcomeMessage();
+
+        // Initialize components
         initializeComponents();
-        setupGenderSpinner();
+        setupSpinners();
+        setupDatePickers();
         setupNavigationButtons();
+        setupOthersSpecificationVisibility();
+    }
+
+    private void displayWelcomeMessage() {
+        // Retrieve user ID from Intent
+        String userId = getIntent().getStringExtra("USER_ID");
+
+        // Find the welcome message TextView
+        tvWelcomeMessage = findViewById(R.id.tvWelcomeMessage);
+
+        if (userId != null && !userId.isEmpty()) {
+            String welcomeMessage = "Welcome, " + userId + "!";
+            tvWelcomeMessage.setText(welcomeMessage);
+        } else {
+            tvWelcomeMessage.setText("Welcome!");
+        }
     }
 
     private void initializeComponents() {
@@ -59,6 +93,9 @@ public class NurseDashboardActivity extends AppCompatActivity {
         etPatientName = findViewById(R.id.etPatientName);
         etPatientAge = findViewById(R.id.etPatientAge);
         spinnerGender = findViewById(R.id.spinnerGender);
+        spinnerReporter = findViewById(R.id.spinnerReporter);
+        datePickerReporting = findViewById(R.id.datePickerReporting);
+        etSelectedReportingDate = findViewById(R.id.etSelectedReportingDate);
         btnNextPage1 = findViewById(R.id.btnNextPage1);
 
         // Page 2 Components
@@ -68,24 +105,87 @@ public class NurseDashboardActivity extends AppCompatActivity {
 
         // Page 3 Components
         datePicker = findViewById(R.id.datePicker);
-        rgWardType = findViewById(R.id.rgWardType);
-        etBedNumber = findViewById(R.id.etBedNumber);
-        etTemperature = findViewById(R.id.etTemperature);
+        etSelectedDate = findViewById(R.id.etSelectedDate);
+        spinnerFeverPostAdmission = findViewById(R.id.spinnerFeverPostAdmission);
+        rgPatientHas = findViewById(R.id.rgPatientHas);
+        etOthersSpecify = findViewById(R.id.etOthersSpecify);
+        rgCultureSensitivity = findViewById(R.id.rgCultureSensitivity);
+        spinnerSpecimen = findViewById(R.id.spinnerSpecimen);
         btnNextPage3 = findViewById(R.id.btnNextPage3);
 
         // Page 4 Components
         etDiagnosis = findViewById(R.id.etDiagnosis);
-        etAntibioticPrescribed = findViewById(R.id.etAntibioticPrescribed);
-        etPrescriptionFrequency = findViewById(R.id.etPrescriptionFrequency);
+        spinnerAntibioticPrescribed = findViewById(R.id.spinnerAntibioticPrescribed);
+        rgAntibioticFrequency = findViewById(R.id.rgAntibioticFrequency);
+        rgAntimicrobialRoute = findViewById(R.id.rgAntimicrobialRoute);
         btnSubmit = findViewById(R.id.btnSubmit);
     }
 
-    private void setupGenderSpinner() {
+    private void setupSpinners() {
+        // Gender Spinner
         String[] genderOptions = {"Select Gender", "Male", "Female", "Other"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+        ArrayAdapter<String> genderAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, genderOptions);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerGender.setAdapter(adapter);
+        genderAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerGender.setAdapter(genderAdapter);
+
+        // Reporter Spinner
+        String[] reporterOptions = {"Select Reporter", "Nurse", "Doctor"};
+        ArrayAdapter<String> reporterAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, reporterOptions);
+        reporterAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerReporter.setAdapter(reporterAdapter);
+
+        // Fever Post Admission Spinner
+        String[] feverOptions = {"Select", "Yes", "No"};
+        ArrayAdapter<String> feverAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, feverOptions);
+        feverAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerFeverPostAdmission.setAdapter(feverAdapter);
+
+        // Specimen Spinner
+        String[] specimenOptions = {"Select Specimen", "Blood", "Urine", "Sputum",
+                "Catheter Tip", "Tracheal Secretion"};
+        ArrayAdapter<String> specimenAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, specimenOptions);
+        specimenAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerSpecimen.setAdapter(specimenAdapter);
+
+        // Antibiotic Prescribed Spinner
+        String[] antibioticOptions = {
+                "Select Antibiotic", "Amikacin", "Amoxilin", "Ampicilin", "Cefaclor",
+                "Cefdinir", "Dalbavancin", "Lenizoid", "Minocycline", "Oxacillin",
+                "Penicillin", "Telavancin"
+        };
+        ArrayAdapter<String> antibioticAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, antibioticOptions);
+        antibioticAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerAntibioticPrescribed.setAdapter(antibioticAdapter);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.O)
+    private void setupDatePickers() {
+        // Reporting Date Picker
+        datePickerReporting.setOnDateChangedListener((view, year, monthOfYear, dayOfMonth) -> {
+            String selectedDate = dayOfMonth + "/" + (monthOfYear + 1) + "/" + year;
+            etSelectedReportingDate.setText(selectedDate);
+        });
+
+        // Admission Date Picker
+        datePicker.setOnDateChangedListener((view, year, monthOfYear, dayOfMonth) -> {
+            String selectedDate = dayOfMonth + "/" + (monthOfYear + 1) + "/" + year;
+            etSelectedDate.setText(selectedDate);
+        });
+    }
+
+    private void setupOthersSpecificationVisibility() {
+        rgPatientHas.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId == R.id.rbOthers) {
+                etOthersSpecify.setVisibility(View.VISIBLE);
+            } else {
+                etOthersSpecify.setVisibility(View.GONE);
+            }
+        });
     }
 
     private void setupNavigationButtons() {
@@ -134,6 +234,14 @@ public class NurseDashboardActivity extends AppCompatActivity {
             Toast.makeText(this, "Please select gender", Toast.LENGTH_SHORT).show();
             return false;
         }
+        if (spinnerReporter.getSelectedItemPosition() == 0) {
+            Toast.makeText(this, "Please select reporter", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (etSelectedReportingDate.getText().toString().isEmpty()) {
+            Toast.makeText(this, "Please select reporting date", Toast.LENGTH_SHORT).show();
+            return false;
+        }
         return true;
     }
 
@@ -150,16 +258,29 @@ public class NurseDashboardActivity extends AppCompatActivity {
     }
 
     private boolean validatePage3() {
-        if (rgWardType.getCheckedRadioButtonId() == -1) {
-            Toast.makeText(this, "Please select ward type", Toast.LENGTH_SHORT).show();
+        if (etSelectedDate.getText().toString().isEmpty()) {
+            Toast.makeText(this, "Please select admission date", Toast.LENGTH_SHORT).show();
             return false;
         }
-        if (etBedNumber.getText().toString().isEmpty()) {
-            Toast.makeText(this, "Please enter bed number", Toast.LENGTH_SHORT).show();
+        if (spinnerFeverPostAdmission.getSelectedItemPosition() == 0) {
+            Toast.makeText(this, "Please select fever post admission status", Toast.LENGTH_SHORT).show();
             return false;
         }
-        if (etTemperature.getText().toString().isEmpty()) {
-            Toast.makeText(this, "Please enter temperature", Toast.LENGTH_SHORT).show();
+        if (rgPatientHas.getCheckedRadioButtonId() == -1) {
+            Toast.makeText(this, "Please select patient's condition", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (rgPatientHas.getCheckedRadioButtonId() == R.id.rbOthers &&
+                etOthersSpecify.getText().toString().isEmpty()) {
+            Toast.makeText(this, "Please specify other condition", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (rgCultureSensitivity.getCheckedRadioButtonId() == -1) {
+            Toast.makeText(this, "Please select culture and sensitivity status", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (spinnerSpecimen.getSelectedItemPosition() == 0) {
+            Toast.makeText(this, "Please select specimen", Toast.LENGTH_SHORT).show();
             return false;
         }
         return true;
@@ -170,21 +291,83 @@ public class NurseDashboardActivity extends AppCompatActivity {
             Toast.makeText(this, "Please enter diagnosis", Toast.LENGTH_SHORT).show();
             return false;
         }
-        if (etAntibioticPrescribed.getText().toString().isEmpty()) {
-            Toast.makeText(this, "Please enter antibiotic prescribed", Toast.LENGTH_SHORT).show();
+        if (spinnerAntibioticPrescribed.getSelectedItemPosition() == 0) {
+            Toast.makeText(this, "Please select antibiotic", Toast.LENGTH_SHORT).show();
             return false;
         }
-        if (etPrescriptionFrequency.getText().toString().isEmpty()) {
-            Toast.makeText(this, "Please enter prescription frequency", Toast.LENGTH_SHORT).show();
+        if (rgAntibioticFrequency.getCheckedRadioButtonId() == -1) {
+            Toast.makeText(this, "Please select antibiotic frequency", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (rgAntimicrobialRoute.getCheckedRadioButtonId() == -1) {
+            Toast.makeText(this, "Please select antimicrobial route", Toast.LENGTH_SHORT).show();
             return false;
         }
         return true;
     }
 
     private void submitPatientData() {
-        // Here you would typically save the data to a database or send to a server
-        Toast.makeText(this, "Patient data submitted successfully!", Toast.LENGTH_LONG).show();
-        // You can add code to save data or navigate to another screen
-        finish(); // Close the activity after submission
+        // Collect and process all patient data
+        String patientName = etPatientName.getText().toString();
+        String patientAge = etPatientAge.getText().toString();
+        String gender = spinnerGender.getSelectedItem().toString();
+        String reporter = spinnerReporter.getSelectedItem().toString();
+        String reportingDate = etSelectedReportingDate.getText().toString();
+
+        // Additional data collection
+        String admissionDate = etSelectedDate.getText().toString();
+        String feverPostAdmission = spinnerFeverPostAdmission.getSelectedItem().toString();
+        String patientCondition = getPatientCondition();
+        String cultureSensitivity = getCultureSensitivityStatus();
+        String specimen = spinnerSpecimen.getSelectedItem().toString();
+        String antibioticPrescribed = spinnerAntibioticPrescribed.getSelectedItem().toString();
+        String antibioticFrequency = getAntibioticFrequency();
+        String antimicrobialRoute = getAntimicrobialRoute();
+
+        // Display collected data (replace with actual data saving logic)
+        Toast.makeText(this, "Patient Data Submitted:\n" +
+                        "Name: " + patientName + "\n" +
+                        "Age: " + patientAge + "\n" +
+                        "Gender: " + gender + "\n" +
+                        "Reporter: " + reporter + "\n" +
+                        "Reporting Date: " + reportingDate + "\n" +
+                        "Admission Date: " + admissionDate + "\n" +
+                        "Fever Post Admission: " + feverPostAdmission + "\n" +
+                        "Patient Condition: " + patientCondition + "\n" +
+                        "Culture Sensitivity: " + cultureSensitivity + "\n" +
+                        "Specimen: " + specimen + "\n" +
+                        "Antibiotic: " + antibioticPrescribed + "\n" +
+                        "Frequency: " + antibioticFrequency + "\n" +
+                        "Route: " + antimicrobialRoute,
+                Toast.LENGTH_LONG).show();
+
+        finish();
+    }
+
+    private String getPatientCondition() {
+        int selectedId = rgPatientHas.getCheckedRadioButtonId();
+        RadioButton selectedRadioButton = findViewById(selectedId);
+        if (selectedId == R.id.rbOthers) {
+            return "Others: " + etOthersSpecify.getText().toString();
+        }
+        return selectedRadioButton.getText().toString();
+    }
+
+    private String getCultureSensitivityStatus() {
+        int selectedId = rgCultureSensitivity.getCheckedRadioButtonId();
+        RadioButton selectedRadioButton = findViewById(selectedId);
+        return selectedRadioButton.getText().toString();
+    }
+
+    private String getAntibioticFrequency() {
+        int selectedId = rgAntibioticFrequency.getCheckedRadioButtonId();
+        RadioButton selectedRadioButton = findViewById(selectedId);
+        return selectedRadioButton.getText().toString();
+    }
+
+    private String getAntimicrobialRoute() {
+        int selectedId = rgAntimicrobialRoute.getCheckedRadioButtonId();
+        RadioButton selectedRadioButton = findViewById(selectedId);
+        return selectedRadioButton.getText().toString();
     }
 }

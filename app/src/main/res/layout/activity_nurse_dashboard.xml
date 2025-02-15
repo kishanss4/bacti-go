@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -10,52 +11,128 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Page 1: General Patient Information -->
+        <!-- Welcome Message -->
+        <TextView
+            android:id="@+id/tvWelcomeMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/welcome"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginBottom="16dp"/>
+
+        <!-- Page 1 Layout -->
         <LinearLayout
             android:id="@+id/page1"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="match_parent"
-                android:layout_height="192dp"
-                android:layout_marginBottom="120dp"
-                android:text="Patient General Information"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:layout_height="wrap_content"
+                android:text="@string/patient_information"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:gravity="center"
+                android:layout_marginBottom="8dp"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ENTER PATIENT ID "
+                android:textStyle="bold"/>
+
+            <EditText
+                android:id="@+id/etPatientID"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/patient_id"
+                android:inputType="textPersonName"
+                android:minHeight="48dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ENTER PATIENT NAME "
+                android:textStyle="bold"/>
 
             <EditText
                 android:id="@+id/etPatientName"
                 android:layout_width="match_parent"
-                android:layout_height="98dp"
+                android:layout_height="wrap_content"
                 android:hint="Patient Name"
+                android:inputType="textPersonName"
                 android:minHeight="48dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/enter_patient_age"
+                android:textStyle="bold"/>
+
 
             <EditText
                 android:id="@+id/etPatientAge"
                 android:layout_width="match_parent"
-                android:layout_height="110dp"
+                android:layout_height="wrap_content"
                 android:hint="Patient Age"
                 android:inputType="number"
                 android:minHeight="48dp" />
 
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/gender"
+                android:textStyle="bold"/>
+
             <Spinner
                 android:id="@+id/spinnerGender"
                 android:layout_width="match_parent"
-                android:layout_height="102dp"
-                android:hint="patient_gender"
-                android:minHeight="48dp"
-                />
+                android:layout_height="wrap_content"
+                android:minHeight="48dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/reporter"
+                android:textStyle="bold"/>
+
+            <Spinner
+                android:id="@+id/spinnerReporter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/reporting_date"
+                android:textStyle="bold"/>
+
+            <DatePicker
+                android:id="@+id/datePickerReporting"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:datePickerMode="spinner" />
+
+            <EditText
+                android:id="@+id/etSelectedReportingDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:focusable="false"
+                android:hint="@string/selected_reporting_date"
+                android:minHeight="48dp" />
 
             <Button
                 android:id="@+id/btnNextPage1"
                 android:layout_width="match_parent"
-                android:layout_height="114dp"
-                android:text="Next" />
+                android:layout_height="wrap_content"
+                android:text="Next"/>
         </LinearLayout>
 
-        <!-- Page 2: Medical Conditions -->
+        <!-- Page 2 Layout -->
         <LinearLayout
             android:id="@+id/page2"
             android:layout_width="match_parent"
@@ -66,16 +143,17 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Medical Conditions"
+                android:text="@string/medical_history"
                 android:textStyle="bold"
                 android:textSize="18sp"
-                android:layout_marginBottom="16dp"/>
+                android:gravity="center"
+                android:layout_marginBottom="8dp"/>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Does Patient Have Diabetes?"/>
-
+                android:text="@string/diabetes_status"
+                android:textStyle="bold"/>
             <RadioGroup
                 android:id="@+id/rgDiabetes"
                 android:layout_width="match_parent"
@@ -96,20 +174,20 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Does Patient Have Blood Pressure?"/>
-
+                android:text="@string/blood_pressure_status"
+                android:textStyle="bold"/>
             <RadioGroup
                 android:id="@+id/rgBloodPressure"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
                 <RadioButton
-                    android:id="@+id/rbBPYes"
+                    android:id="@+id/rbBloodPressureYes"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Yes"/>
                 <RadioButton
-                    android:id="@+id/rbBPNo"
+                    android:id="@+id/rbBloodPressureNo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="No"/>
@@ -122,7 +200,7 @@
                 android:text="Next"/>
         </LinearLayout>
 
-        <!-- Page 3: Admission Details -->
+        <!-- Page 3 Layout -->
         <LinearLayout
             android:id="@+id/page3"
             android:layout_width="match_parent"
@@ -133,50 +211,105 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Admission Details"
+                android:text="@string/patient_condition"
                 android:textStyle="bold"
                 android:textSize="18sp"
-                android:layout_marginBottom="16dp"/>
+                android:gravity="center"
+                android:layout_marginBottom="8dp"/>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/admission_date"
+                android:textStyle="bold"/>
             <DatePicker
                 android:id="@+id/datePicker"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:datePickerMode="spinner"/>
+
+            <EditText
+                android:id="@+id/etSelectedDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/selected_admission_date"
+                android:focusable="false"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/fever_post_admission"
+                android:textStyle="bold"/>
+            <Spinner
+                android:id="@+id/spinnerFeverPostAdmission"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"/>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Admitted To:"/>
-
+                android:text="Patient Condition"
+                android:textStyle="bold"/>
             <RadioGroup
-                android:id="@+id/rgWardType"
+                android:id="@+id/rgPatientHas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <RadioButton
+                    android:id="@+id/rbInfection"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/infection"/>
+                <RadioButton
+                    android:id="@+id/rbWound"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/wound"/>
+                <RadioButton
+                    android:id="@+id/rbOthers"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/others"/>
+            </RadioGroup>
+
+            <EditText
+                android:id="@+id/etOthersSpecify"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/specify_others"
+                android:visibility="gone"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/culture_sensitivity"
+                android:textStyle="bold"/>
+            <RadioGroup
+                android:id="@+id/rgCultureSensitivity"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
                 <RadioButton
-                    android:id="@+id/rbICU"
+                    android:id="@+id/rbCultureYes"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="ICU"/>
+                    android:text="Yes"/>
                 <RadioButton
-                    android:id="@+id/rbGeneralWard"
+                    android:id="@+id/rbCultureNo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="General Ward"/>
+                    android:text="No"/>
             </RadioGroup>
 
-            <EditText
-                android:id="@+id/etBedNumber"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Bed Number"/>
-
-            <EditText
-                android:id="@+id/etTemperature"
+                android:text="@string/specimen"
+                android:textStyle="bold"/>
+            <Spinner
+                android:id="@+id/spinnerSpecimen"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Temperature on Admission"
-                android:inputType="numberDecimal"/>
+                android:layout_height="wrap_content"/>
 
             <Button
                 android:id="@+id/btnNextPage3"
@@ -185,7 +318,7 @@
                 android:text="Next"/>
         </LinearLayout>
 
-        <!-- Page 4: Diagnosis -->
+        <!-- Page 4 Layout -->
         <LinearLayout
             android:id="@+id/page4"
             android:layout_width="match_parent"
@@ -196,28 +329,82 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Diagnosis Details"
+                android:text="@string/final_assessment"
                 android:textStyle="bold"
                 android:textSize="18sp"
-                android:layout_marginBottom="16dp"/>
+                android:gravity="center"
+                android:layout_marginBottom="8dp"/>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Diagnosis"
+                android:textStyle="bold"/>
             <EditText
                 android:id="@+id/etDiagnosis"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Diagnosis"/>
+                android:hint="@string/enter_diagnosis"
+                android:inputType="textMultiLine"/>
 
-            <EditText
-                android:id="@+id/etAntibioticPrescribed"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Antibiotic Prescribed"/>
+                android:text="Antibiotic Prescribed"
+                android:textStyle="bold"/>
+            <Spinner
+                android:id="@+id/spinnerAntibioticPrescribed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"/>
 
-            <EditText
-                android:id="@+id/etPrescriptionFrequency"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Prescription Frequency"/>
+                android:text="@string/antibiotic_frequency"
+                android:textStyle="bold"/>
+            <RadioGroup
+                android:id="@+id/rgAntibioticFrequency"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton
+                    android:id="@+id/rbOnceDaily"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/once_daily"/>
+                <RadioButton
+                    android:id="@+id/rbTwiceDaily"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/twice_daily"/>
+                <RadioButton
+                    android:id="@+id/rbThriceDaily"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/thrice_daily"/>
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/antimicrobial_route"
+                android:textStyle="bold"/>
+            <RadioGroup
+                android:id="@+id/rgAntimicrobialRoute"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton
+                    android:id="@+id/rbOral"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/oral"/>
+                <RadioButton
+                    android:id="@+id/rbIntravenous"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/intravenous"/>
+            </RadioGroup>
 
             <Button
                 android:id="@+id/btnSubmit"
