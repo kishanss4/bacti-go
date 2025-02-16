@@ -18,7 +18,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.Objects;
 
 public class Login extends AppCompatActivity {
-    private TextInputEditText editTextUserId, editTextPassword;
+    private TextInputEditText editTextEmail, editTextPassword;
     private Button btnLogin;
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
@@ -42,7 +42,7 @@ public class Login extends AppCompatActivity {
     }
 
     private void initializeViews() {
-        editTextUserId = findViewById(R.id.editTextUserId);
+        editTextEmail = findViewById(R.id.editTextEmail);
         editTextPassword = findViewById(R.id.editTextPassword);
         btnLogin = findViewById(R.id.buttonLogin);
         progressBar = findViewById(R.id.progressBar);
@@ -66,11 +66,11 @@ public class Login extends AppCompatActivity {
     private void loginUser() {
         progressBar.setVisibility(View.VISIBLE);
 
-        String userId = Objects.requireNonNull(editTextUserId.getText()).toString().trim();
+        String email = Objects.requireNonNull(editTextEmail.getText()).toString().trim();
         String password = Objects.requireNonNull(editTextPassword.getText()).toString().trim();
 
-        if (TextUtils.isEmpty(userId)) {
-            Toast.makeText(this, "Enter User ID", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(email)) {
+            Toast.makeText(this, "Enter Email", Toast.LENGTH_SHORT).show();
             progressBar.setVisibility(View.GONE);
             return;
         }
@@ -82,31 +82,37 @@ public class Login extends AppCompatActivity {
         }
 
         // Firebase Authentication
-        db.collection("users")
-                .whereEqualTo("roleId", userId)
-                .get()
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful() && !task.getResult().isEmpty()) {
-                        DocumentSnapshot document = task.getResult().getDocuments().get(0);
-                        String email = document.getString("email");
-                        String role = document.getString("role");
-
-                        // Authenticate with email and password
-                        mAuth.signInWithEmailAndPassword(email, password)
-                                .addOnCompleteListener(authTask -> {
-                                    progressBar.setVisibility(View.GONE);
-                                    if (authTask.isSuccessful()) {
-                                        // Redirect to respective dashboard based on role
-                                        redirectToDashboard(role);
-                                    } else {
-                                        Toast.makeText(Login.this,
-                                                "Authentication failed: " + Objects.requireNonNull(authTask.getException()).getMessage(),
-                                                Toast.LENGTH_SHORT).show();
-                                    }
-                                });
+        mAuth.signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(authTask -> {
+                    if (authTask.isSuccessful()) {
+                        FirebaseUser user = mAuth.getCurrentUser();
+                        if (user != null) {
+                            fetchUserRole(user.getUid());
+                        }
                     } else {
                         progressBar.setVisibility(View.GONE);
-                        Toast.makeText(Login.this, "Invalid User ID", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(Login.this,
+                                "Authentication failed: " + Objects.requireNonNull(authTask.getException()).getMessage(),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void fetchUserRole(String userId) {
+        db.collection("users").document(userId)
+                .get()
+                .addOnCompleteListener(task -> {
+                    progressBar.setVisibility(View.GONE);
+                    if (task.isSuccessful()) {
+                        DocumentSnapshot document = task.getResult();
+                        if (document.exists()) {
+                            String role = document.getString("role");
+                            redirectToDashboard(role);
+                        } else {
+                            Toast.makeText(Login.this, "User data not found", Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        Toast.makeText(Login.this, "Failed to fetch user data", Toast.LENGTH_SHORT).show();
                     }
                 });
     }

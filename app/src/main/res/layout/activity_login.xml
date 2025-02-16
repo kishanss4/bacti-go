@@ -1,25 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/profile_image">
+    android:background="@drawable/profile_image"
+    android:fillViewport="true"
+    android:scrollbars="vertical"
+    android:scrollbarStyle="outsideOverlay"
+    android:fadeScrollbars="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="220dp"
         android:orientation="vertical"
-        android:padding="24dp"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="180dp"
+        android:paddingBottom="32dp"
         android:focusable="true"
+        android:clickable="true"
         android:focusableInTouchMode="true">
 
-
-
         <!-- User ID -->
-
-
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -43,6 +45,36 @@
                 android:drawablePadding="12dp"
                 android:hint="User ID"
                 android:inputType="text"
+                android:maxLines="1"
+                android:paddingVertical="16dp"
+                android:textColor="@android:color/white"
+                android:textColorHint="#CCCCCC" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Email -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:boxBackgroundColor="#1C1C1E"
+            app:boxStrokeColor="@android:color/white"
+            app:boxStrokeWidth="1dp"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:endIconMode="clear_text"
+            app:endIconTint="@android:color/white"
+            app:hintTextColor="#CCCCCC">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/editTextEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/baseline_email_24"
+                android:drawablePadding="12dp"
+                android:hint="Email"
+                android:inputType="textEmailAddress"
                 android:maxLines="1"
                 android:paddingVertical="16dp"
                 android:textColor="@android:color/white"
@@ -78,6 +110,16 @@
                 android:textColor="@android:color/white"
                 android:textColorHint="#CCCCCC" />
         </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Remember Me -->
+        <CheckBox
+            android:id="@+id/checkBoxRememberMe"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Remember Me"
+            android:textColor="@android:color/white"
+            android:buttonTint="@android:color/white" />
 
         <!-- Login Button -->
         <com.google.android.material.button.MaterialButton
@@ -136,8 +178,9 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginTop="16dp"
+            android:layout_marginBottom="32dp"
             android:indeterminateTint="#0A84FF"
             android:visibility="gone" />
 
     </LinearLayout>
-</RelativeLayout>
+</ScrollView>
