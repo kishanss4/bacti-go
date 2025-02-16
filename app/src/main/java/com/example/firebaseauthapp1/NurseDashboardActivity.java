@@ -1,13 +1,14 @@
 package com.example.firebaseauthapp1;
 
+import android.app.Dialog;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.NumberPicker;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
@@ -17,38 +18,35 @@ import android.widget.Toast;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.textfield.TextInputEditText;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+
 public class NurseDashboardActivity extends AppCompatActivity {
     // Page Layouts
     private LinearLayout page1, page2, page3, page4;
     private TextView tvWelcomeMessage;
 
     // Page 1 Components
-    private EditText etPatientName, etPatientAge;
-    private Spinner spinnerGender, spinnerReporter;
-    private DatePicker datePickerReporting;
-    private EditText etSelectedReportingDate;
-    private Button btnNextPage1;
+    private TextInputEditText etPatientName, etPatientAge, etSelectedReportingDate, etSelectedDate, etOthersSpecify, etDiagnosis;
+    private Spinner spinnerGender, spinnerReporter, spinnerFeverPostAdmission, spinnerSpecimen, spinnerAntibioticPrescribed;
+    private Button btnNextPage1, btnNextPage2, btnNextPage3, btnSubmit;
 
     // Page 2 Components
     private RadioGroup rgDiabetes, rgBloodPressure;
-    private Button btnNextPage2;
 
     // Page 3 Components
-    private DatePicker datePicker;
-    private EditText etSelectedDate;
-    private Spinner spinnerFeverPostAdmission;
-    private RadioGroup rgPatientHas;
-    private EditText etOthersSpecify;
-    private RadioGroup rgCultureSensitivity;
-    private Spinner spinnerSpecimen;
-    private Button btnNextPage3;
+    private RadioGroup rgPatientHas, rgCultureSensitivity;
 
     // Page 4 Components
-    private EditText etDiagnosis;
-    private Spinner spinnerAntibioticPrescribed;
-    private RadioGroup rgAntibioticFrequency;
-    private RadioGroup rgAntimicrobialRoute;
-    private Button btnSubmit;
+    private RadioGroup rgAntibioticFrequency, rgAntimicrobialRoute;
+
+    // Arrays for date picker
+    private String[] MONTHS = new String[]{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+    private String[] DAYS = new String[31];
+    private String[] YEARS = new String[100];
 
     @RequiresApi(api = Build.VERSION_CODES.O)
     @Override
@@ -94,7 +92,6 @@ public class NurseDashboardActivity extends AppCompatActivity {
         etPatientAge = findViewById(R.id.etPatientAge);
         spinnerGender = findViewById(R.id.spinnerGender);
         spinnerReporter = findViewById(R.id.spinnerReporter);
-        datePickerReporting = findViewById(R.id.datePickerReporting);
         etSelectedReportingDate = findViewById(R.id.etSelectedReportingDate);
         btnNextPage1 = findViewById(R.id.btnNextPage1);
 
@@ -104,7 +101,6 @@ public class NurseDashboardActivity extends AppCompatActivity {
         btnNextPage2 = findViewById(R.id.btnNextPage2);
 
         // Page 3 Components
-        datePicker = findViewById(R.id.datePicker);
         etSelectedDate = findViewById(R.id.etSelectedDate);
         spinnerFeverPostAdmission = findViewById(R.id.spinnerFeverPostAdmission);
         rgPatientHas = findViewById(R.id.rgPatientHas);
@@ -119,6 +115,22 @@ public class NurseDashboardActivity extends AppCompatActivity {
         rgAntibioticFrequency = findViewById(R.id.rgAntibioticFrequency);
         rgAntimicrobialRoute = findViewById(R.id.rgAntimicrobialRoute);
         btnSubmit = findViewById(R.id.btnSubmit);
+
+        // Initialize date arrays
+        initializeDateArrays();
+    }
+
+    private void initializeDateArrays() {
+        // Initialize days
+        for (int i = 0; i < 31; i++) {
+            DAYS[i] = String.valueOf(i + 1);
+        }
+
+        // Initialize years (100 years from current year)
+        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+        for (int i = 0; i < 100; i++) {
+            YEARS[i] = String.valueOf(currentYear - i);
+        }
     }
 
     private void setupSpinners() {
@@ -163,19 +175,59 @@ public class NurseDashboardActivity extends AppCompatActivity {
         spinnerAntibioticPrescribed.setAdapter(antibioticAdapter);
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.O)
     private void setupDatePickers() {
         // Reporting Date Picker
-        datePickerReporting.setOnDateChangedListener((view, year, monthOfYear, dayOfMonth) -> {
-            String selectedDate = dayOfMonth + "/" + (monthOfYear + 1) + "/" + year;
-            etSelectedReportingDate.setText(selectedDate);
-        });
+        etSelectedReportingDate.setOnClickListener(v -> showDatePickerDialog(etSelectedReportingDate));
 
         // Admission Date Picker
-        datePicker.setOnDateChangedListener((view, year, monthOfYear, dayOfMonth) -> {
-            String selectedDate = dayOfMonth + "/" + (monthOfYear + 1) + "/" + year;
-            etSelectedDate.setText(selectedDate);
+        etSelectedDate.setOnClickListener(v -> showDatePickerDialog(etSelectedDate));
+    }
+
+    private void showDatePickerDialog(TextInputEditText editText) {
+        final Dialog dialog = new Dialog(this);
+        dialog.setContentView(R.layout.date_picker_dialog);
+        dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+
+        NumberPicker monthPicker = dialog.findViewById(R.id.monthPicker);
+        NumberPicker dayPicker = dialog.findViewById(R.id.dayPicker);
+        NumberPicker yearPicker = dialog.findViewById(R.id.yearPicker);
+        Button btnCancel = dialog.findViewById(R.id.btnCancel);
+        Button btnDone = dialog.findViewById(R.id.btnDone);
+
+        // Set up month picker
+        monthPicker.setMinValue(0);
+        monthPicker.setMaxValue(11);
+        monthPicker.setDisplayedValues(MONTHS);
+
+        // Set up day picker
+        dayPicker.setMinValue(1);
+        dayPicker.setMaxValue(31);
+
+        // Set up year picker
+        yearPicker.setMinValue(0);
+        yearPicker.setMaxValue(YEARS.length - 1);
+        yearPicker.setDisplayedValues(YEARS);
+
+        // Set current date as default
+        Calendar calendar = Calendar.getInstance();
+        monthPicker.setValue(calendar.get(Calendar.MONTH));
+        dayPicker.setValue(calendar.get(Calendar.DAY_OF_MONTH));
+        yearPicker.setValue(0); // Current year is at index 0
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        btnDone.setOnClickListener(v -> {
+            Calendar selectedDate = Calendar.getInstance();
+            selectedDate.set(Calendar.YEAR, Integer.parseInt(YEARS[yearPicker.getValue()]));
+            selectedDate.set(Calendar.MONTH, monthPicker.getValue());
+            selectedDate.set(Calendar.DAY_OF_MONTH, dayPicker.getValue());
+
+            SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+            editText.setText(sdf.format(selectedDate.getTime()));
+            dialog.dismiss();
         });
+
+        dialog.show();
     }
 
     private void setupOthersSpecificationVisibility() {

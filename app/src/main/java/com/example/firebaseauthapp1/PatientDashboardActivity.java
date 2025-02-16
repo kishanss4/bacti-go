@@ -1,6 +1,6 @@
 package com.example.firebaseauthapp1;
 
-import android.app.DatePickerDialog;
+import android.app.Dialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -9,6 +9,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.NumberPicker;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -36,6 +37,11 @@ public class PatientDashboardActivity extends AppCompatActivity {
     private List<Uri> documentUris = new ArrayList<>();
     private Calendar myCalendar = Calendar.getInstance();
 
+    // Arrays for date picker
+    private String[] MONTHS = new String[]{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+    private String[] DAYS = new String[31];
+    private String[] YEARS = new String[100];
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -50,11 +56,27 @@ public class PatientDashboardActivity extends AppCompatActivity {
         String patientName = getIntent().getStringExtra("NAME");
         patientId = getIntent().getStringExtra("ID");
 
+        // Initialize date arrays
+        initializeDateArrays();
+
         // Initialize Views
         initializeViews();
 
         // Setup Click Listeners
         setupClickListeners();
+    }
+
+    private void initializeDateArrays() {
+        // Initialize days
+        for (int i = 0; i < 31; i++) {
+            DAYS[i] = String.valueOf(i + 1);
+        }
+
+        // Initialize years (100 years from current year)
+        int currentYear = Calendar.getInstance().get(Calendar.YEAR);
+        for (int i = 0; i < 100; i++) {
+            YEARS[i] = String.valueOf(currentYear - i);
+        }
     }
 
     private void initializeViews() {
@@ -66,27 +88,55 @@ public class PatientDashboardActivity extends AppCompatActivity {
         btnAddDocument = findViewById(R.id.btnAddDocument);
         layoutDocuments = findViewById(R.id.layoutDocuments);
 
-        // Date Picker for DOB
-        DatePickerDialog.OnDateSetListener date = (view, year, monthOfYear, dayOfMonth) -> {
-            myCalendar.set(Calendar.YEAR, year);
-            myCalendar.set(Calendar.MONTH, monthOfYear);
-            myCalendar.set(Calendar.DAY_OF_MONTH, dayOfMonth);
-            updateLabel();
-        };
-
-        editTextPatientDOB.setOnClickListener(v -> new DatePickerDialog(
-                PatientDashboardActivity.this,
-                date,
-                myCalendar.get(Calendar.YEAR),
-                myCalendar.get(Calendar.MONTH),
-                myCalendar.get(Calendar.DAY_OF_MONTH)
-        ).show());
+        editTextPatientDOB.setFocusable(false);
+        editTextPatientDOB.setOnClickListener(v -> showDatePickerDialog());
     }
 
-    private void updateLabel() {
-        String myFormat = "MM/dd/yyyy";
-        SimpleDateFormat sdf = new SimpleDateFormat(myFormat, Locale.US);
-        editTextPatientDOB.setText(sdf.format(myCalendar.getTime()));
+    private void showDatePickerDialog() {
+        final Dialog dialog = new Dialog(this);
+        dialog.setContentView(R.layout.date_picker_dialog);
+        dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+
+        NumberPicker monthPicker = dialog.findViewById(R.id.monthPicker);
+        NumberPicker dayPicker = dialog.findViewById(R.id.dayPicker);
+        NumberPicker yearPicker = dialog.findViewById(R.id.yearPicker);
+        Button btnCancel = dialog.findViewById(R.id.btnCancel);
+        Button btnDone = dialog.findViewById(R.id.btnDone);
+
+        // Set up month picker
+        monthPicker.setMinValue(0);
+        monthPicker.setMaxValue(11);
+        monthPicker.setDisplayedValues(MONTHS);
+
+        // Set up day picker
+        dayPicker.setMinValue(1);
+        dayPicker.setMaxValue(31);
+
+        // Set up year picker
+        yearPicker.setMinValue(0);
+        yearPicker.setMaxValue(YEARS.length - 1);
+        yearPicker.setDisplayedValues(YEARS);
+
+        // Set current date as default
+        Calendar calendar = Calendar.getInstance();
+        monthPicker.setValue(calendar.get(Calendar.MONTH));
+        dayPicker.setValue(calendar.get(Calendar.DAY_OF_MONTH));
+        yearPicker.setValue(0); // Current year is at index 0
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        btnDone.setOnClickListener(v -> {
+            Calendar selectedDate = Calendar.getInstance();
+            selectedDate.set(Calendar.YEAR, Integer.parseInt(YEARS[yearPicker.getValue()]));
+            selectedDate.set(Calendar.MONTH, monthPicker.getValue());
+            selectedDate.set(Calendar.DAY_OF_MONTH, dayPicker.getValue());
+
+            SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+            editTextPatientDOB.setText(sdf.format(selectedDate.getTime()));
+            dialog.dismiss();
+        });
+
+        dialog.show();
     }
 
     private void setupClickListeners() {

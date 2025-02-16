@@ -1,10 +1,15 @@
 package com.example.firebaseauthapp1;
 
-import android.annotation.SuppressLint;
+import android.app.Dialog;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -15,7 +20,6 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
 
@@ -30,7 +34,8 @@ public class DoctorDashboardActivity extends AppCompatActivity {
     private FirebaseFirestore db;
     private FirebaseAuth mAuth;
 
-    @SuppressLint("WrongViewCast")
+    private String doctorId, doctorName;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,7 +48,7 @@ public class DoctorDashboardActivity extends AppCompatActivity {
         initializeViews();
 
         // Retrieve Doctor's name and ID from Intent
-        setDoctorDetails();
+        retrieveDoctorDetails();
 
         // Set up click listeners
         setupClickListeners();
@@ -73,9 +78,9 @@ public class DoctorDashboardActivity extends AppCompatActivity {
         btnLogout = findViewById(R.id.btnLogout);
     }
 
-    private void setDoctorDetails() {
-        String doctorId = getIntent().getStringExtra("USER_ID");
-        String doctorName = getIntent().getStringExtra("FULL_NAME");
+    private void retrieveDoctorDetails() {
+        doctorId = getIntent().getStringExtra("USER_ID");
+        doctorName = getIntent().getStringExtra("FULL_NAME");
 
         TextView textViewDoctorId = findViewById(R.id.textDoctorId);
         TextView textViewDoctorName = findViewById(R.id.textDoctorName);
@@ -94,19 +99,61 @@ public class DoctorDashboardActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> onBackPressed());
 
         // Logout button listener
-        btnLogout.setOnClickListener(v -> {
-            FirebaseAuth.getInstance().signOut();
-            Intent intent = new Intent(this, Login.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
-        });
+        btnLogout.setOnClickListener(v -> showLogoutDialog());
 
         // Search patient listener
         btnSearch.setOnClickListener(v -> searchPatient());
 
         // Submit justification listener
         btnSubmitJustification.setOnClickListener(v -> submitJustification());
+    }
+
+    private void showLogoutDialog() {
+        // Create custom dialog
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_logout);
+
+        // Set dialog background transparent
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
+        // Set dialog width and position
+        Window window = dialog.getWindow();
+        WindowManager.LayoutParams wlp = window.getAttributes();
+        wlp.gravity = Gravity.CENTER;
+        window.setAttributes(wlp);
+
+        // Find views in dialog
+        TextView tvDialogDoctorName = dialog.findViewById(R.id.tvDialogDoctorName);
+        TextView tvDialogDoctorId = dialog.findViewById(R.id.tvDialogDoctorId);
+
+        // Set doctor details in dialog
+        tvDialogDoctorName.setText(doctorName != null ? doctorName : "Doctor Name");
+        tvDialogDoctorId.setText(doctorId != null ? doctorId : "Doctor ID");
+
+        // Cancel button
+        dialog.findViewById(R.id.btnCancelLogout).setOnClickListener(v -> dialog.dismiss());
+
+        // Confirm logout button
+        dialog.findViewById(R.id.btnConfirmLogout).setOnClickListener(v -> {
+            // Perform logout
+            mAuth.signOut();
+
+            // Navigate to login screen
+            Intent intent = new Intent(DoctorDashboardActivity.this, Login.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+
+            // Show logout toast
+            Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
+
+            // Dismiss dialog and finish activity
+            dialog.dismiss();
+            finish();
+        });
+
+        // Show dialog
+        dialog.show();
     }
 
     private void searchPatient() {
